@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>晚清江南农妇的算盘 · 极简教学沙盒</title>
+<style>
+  :root {
+    --bg: #F6F2E9; --card: #FFFDF9; --ink: #221E1A; --muted: #6E6558;
+    --indigo: #1E3A5F; --gold: #B8860B; --red: #C0392B; --green: #2E6F40;
+    --line: #DCD2BE;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 18px 16px 32px; max-width: 1040px; margin: 0 auto; line-height: 1.5;
+  }
+  /* 顶部标题 */
+  header {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    border-bottom: 2px solid var(--indigo); padding-bottom: 12px; margin-bottom: 14px;
+  }
+  .title-box h1 {
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: clamp(22px, 3vw, 29px); color: var(--indigo);
+  }
+  .title-box h1 span { color: var(--red); }
+  .title-box p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .rule-pill {
+    background: #EFE8D8; border: 1px dashed var(--gold); padding: 7px 12px;
+    font-size: 12px; border-radius: 4px; color: var(--ink); text-align: right; line-height: 1.55;
+  }
+  .rule-pill b { color: var(--red); }
+
+  /* 控制台：年份 + 种棉开关 */
+  .controls {
+    display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; margin-bottom: 12px;
+  }
+  .ctrl-box {
+    background: var(--card); border: 1px solid var(--line); padding: 11px 12px; border-radius: 6px;
+  }
+  .ctrl-label { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 7px; letter-spacing: .5px; }
+  .btn-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .btn-group.two { grid-template-columns: repeat(2, 1fr); }
+  button {
+    border: 1px solid var(--line); background: #FAF7F0; color: var(--ink);
+    padding: 8px 6px; border-radius: 4px; cursor: pointer; font-size: 13px;
+    transition: all .18s; text-align: center;
+  }
+  button:hover { border-color: var(--gold); }
+  button.active {
+    background: var(--indigo); color: #fff; border-color: var(--indigo); font-weight: 700;
+  }
+  button small { display: block; font-size: 10px; opacity: .82; font-weight: 400; margin-top: 2px; }
+
+  /* 商品概念栏：先分清“土/洋”“纱/布” */
+  .goods-key {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 9px;
+  }
+  .goods-key span {
+    display: inline-flex; align-items: baseline; gap: 5px;
+    padding: 4px 8px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 4px;
+    font-size: 11px; color: var(--muted);
+  }
+  .goods-key span b { color: var(--indigo); font-size: 12px; }
+  .goods-key span em { font-style: normal; font-size: 10px; }
+  .goods-key .local { border-left: 3px solid var(--indigo); }
+  .goods-key .foreign { border-left: 3px solid var(--gold); }
+
+  /* 物价与学术口径横幅 */
+  .price-bar {
+    background: #EFE8D8; padding: 9px 14px; border-radius: 4px; font-size: 13px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    border-left: 4px solid var(--gold);
+  }
+  .price-items { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .price-items b { color: var(--indigo); font-size: 15px; }
+  .price-items .goods-chip {
+    display: inline-flex; align-items: baseline; gap: 2px;
+    padding: 2px 7px; border-radius: 3px; font-size: 11px;
+    background: rgba(255,255,255,.56); border: 1px solid var(--line);
+  }
+  .price-items .goods-chip b { font-size: 12.5px; }
+  .price-items .goods-chip.local { border-left: 3px solid var(--indigo); }
+  .price-items .goods-chip.foreign { border-left: 3px solid var(--gold); }
+  .deflator-tag {
+    font-size: 11px; color: #5A5042; background: rgba(255,255,255,.65);
+    padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line);
+  }
+
+  /* 三张核心账单卡片 */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+  .mode-card {
+    background: var(--card); border: 2px solid var(--line); border-radius: 8px;
+    padding: 15px; position: relative; transition: all .25s; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .mode-card.best { border-color: var(--gold); background: #FFFDF4; box-shadow: 0 8px 24px rgba(184,134,11,.15); }
+  .mode-card.dead { border-color: #E2B4AE; background: #FDF7F6; opacity: .94; }
+  .mode-card.locked { opacity: .45; filter: grayscale(.8); }
+  .badge {
+    position: absolute; top: -11px; right: 12px; padding: 2px 10px; border-radius: 99px;
+    font-size: 11px; font-weight: 700; color: #fff;
+  }
+  .badge.gold { background: var(--gold); }
+  .badge.red { background: var(--red); }
+  .badge.gray { background: var(--muted); }
+  .mode-head h3 { font-family: "Songti SC", serif; font-size: 17px; color: var(--indigo); }
+  .mode-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+    margin: 8px 0 2px; font-size: 10.5px; color: var(--muted);
+  }
+  .flow span {
+    padding: 2px 6px; border: 1px solid var(--line); border-radius: 3px;
+    background: #F4EFE4; white-space: nowrap;
+  }
+  .flow .local { color: var(--indigo); border-color: rgba(30,58,95,.3); }
+  .flow .foreign { color: #846009; border-color: rgba(184,134,11,.38); background: #FBF4DE; }
+  .flow .sell { border-style: dashed; background: transparent; }
+  .flow i { font-style: normal; color: var(--muted); }
+  .formula-box {
+    background: #F4EFE4; padding: 8px 10px; border-radius: 4px; font-size: 12px;
+    margin: 8px 0; color: #4A4338; min-height: 52px; display: flex; align-items: center;
+  }
+  .clarify {
+    margin: 0 0 8px; padding: 5px 7px; font-size: 10.5px; line-height: 1.45;
+    background: #FFF8E6; border-left: 3px solid var(--gold); color: #6B5A28;
+  }
+  .daily-num { font-family: "Songti SC", serif; font-size: 31px; font-weight: 700; color: var(--indigo); }
+  .daily-num.red { color: var(--red); }
+  .daily-num.gold { color: var(--gold); }
+  .daily-num small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .bar-wrap { margin-top: 9px; }
+  .bar-track {
+    height: 11px; background: #E6DEC8; border-radius: 6px; position: relative; overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width .35s ease; }
+  .redline-note { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; }
+
+  /* 史学顿悟结论区 */
+  .insight-box {
+    background: var(--indigo); color: #F9F4E8; padding: 16px 20px; border-radius: 8px;
+    border-left: 6px solid var(--gold); display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .insight-text h2 { font-family: "Songti SC", serif; font-size: 19px; color: #FFE299; margin-bottom: 5px; }
+  .insight-text p { font-size: 13.5px; line-height: 1.68; color: #EAE2D0; }
+  .insight-text p b { color: #FFD166; }
+  .sell-btn {
+    background: var(--red); color: #fff; border: none; padding: 12px 16px;
+    font-size: 13.5px; font-weight: 700; border-radius: 6px; cursor: pointer;
+    white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.25); display: none;
+  }
+  .sell-btn.show { display: block; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.04); } }
+
+  /* 底部史料学术护城河注释 */
+  footer {
+    margin-top: 12px; font-size: 11.5px; color: var(--muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    border-top: 1px dashed var(--line); padding-top: 8px;
+  }
+
+  /* 极简卖机契弹窗 */
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none;
+    place-items: center; padding: 16px; z-index: 99;
+  }
+  .modal.open { display: grid; }
+  .modal-card {
+    background: #FFFDF8; border: 2px solid var(--red); max-width: 460px; width: 100%;
+    padding: 24px; border-radius: 8px; text-align: center;
+  }
+  .modal-card h3 { font-family: "Songti SC", serif; font-size: 23px; color: var(--red); margin-bottom: 10px; }
+  .modal-card p { font-size: 14px; color: var(--ink); line-height: 1.75; margin-bottom: 16px; text-align: left; }
+
+  @media (max-width: 740px) {
+    .controls, .cards { grid-template-columns: 1fr; }
+    header, .insight-box { flex-direction: column; align-items: flex-start; }
+    .rule-pill { text-align: left; width: 100%; }
+    .price-items { gap: 5px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-box">
+    <h1>晚清江南农妇的<span>算盘</span></h1>
+    <p>为什么中国近代自然经济瓦解“先是纺织分离，再是耕织分离”？</p>
+  </div>
+  <div class="rule-pill">
+    一机三车铁律：<b>纺1斤土纱=3天</b>，<b>织1匹土布=1天</b>（每匹松江标布重约1斤/16两）<br>
+    温饱底线：每季农闲 <b>120天</b>，每日至少净赚 <b>10文铜钱</b>（半升糙米）才够糊口
+  </div>
+</header>
+
+<section class="controls">
+  <div class="ctrl-box">
+    <div class="ctrl-label">第一步 · 切换历史时期（自动拨算盘）</div>
+    <div class="btn-group" id="yearBtns">
+      <button class="active" data-year="1830">1830 道光<small>男耕女织稳态</small></button>
+      <button data-year="1875">1875 光绪<small>洋纱替代土纱</small></button>
+      <button data-year="1905">1905 甲午后<small>洋布替代土布</small></button>
+    </div>
+  </div>
+  <div class="ctrl-box">
+    <div class="ctrl-label">第二步 · 课堂追问：棉花是买的还是自家种的？</div>
+    <div class="btn-group two" id="cottonBtns">
+      <button class="active" data-cotton="buy">🏪 集市买棉<small>按市价100文核算成本</small></button>
+      <button data-cotton="grow">🌱 自家种棉 (120斤)<small>实测“以花易纱”更赚吗</small></button>
+    </div>
+  </div>
+</section>
+
+<div class="goods-key" aria-label="商品概念对照">
+  <span class="local"><b>土纱</b><em>手工纺 · 农家产</em></span>
+  <span class="foreign"><b>洋纱</b><em>机器纺 · 进口/外资厂</em></span>
+  <span class="local"><b>土布</b><em>手工织 · 农家产</em></span>
+  <span class="foreign"><b>洋布</b><em>机器织 · 土布的替代品</em></span>
+</div>
+
+<div class="price-bar" id="priceBar"></div>
+
+<section class="cards" id="cardsContainer"></section>
+
+<section class="insight-box">
+  <div class="insight-text">
+    <h2 id="insightTitle"></h2>
+    <p id="insightDesc"></p>
+  </div>
+  <button class="sell-btn" id="sellBtn">📜 卖掉织布机（查看结局）</button>
+</section>
+
+<footer>
+  <span>📚 <b>史料依据</b>：严中平《中国棉纺织史稿》、徐新吾《江南土布史》、1887—1892《海关十年报告》</span>
+  <span>💡 <b>计量说明</b>：为消除晚清铜元贬值与通胀干扰，全部物价均按 <b>1830年不变购买力（设定原棉基准=100文/斤）</b> 平减折算</span>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <h3>光绪三十一年 · 卖机契</h3>
+    <p>立契人松江府织户：今机制<b>洋布（机器织成品）</b>倾销，按不变购买力计<b>土布（手工织成品）</b>跌至 112 文；洋纱 105 文/斤，土纱也被压至同一价格带且难卖。无论自纺土纱织土布、只卖土纱，还是买洋纱织土布，每日所入皆不足 10 文买米红线。今将家中木织机一架折价易米，自此<b>退回纯耕作，或进上海纱厂做女工</b>。<br><br>——延续千年的<b>“耕”与“织”</b>，自此彻底分离。</p>
+    <button class="active" onclick="document.getElementById('modal').classList.remove('open')" style="width:100%;padding:10px">合上账本</button>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  1830: {
+    era: "1830年（鸦片战争前）", cotton: 100, localYarn: 140, foreignYarn: null, localCloth: 180,
+    hasForeignYarn: false, foreignClothNote: "未成规模",
+    title: "第一幕（1830）：土纱 + 土布 = 男耕女织稳态",
+    buyDesc: "洋纱、洋布尚未成规模输入。农妇用90天纺成土纱、30天织成30匹土布，<b>日赚 20 文</b>，稳稳高于10文买米红线。此时家庭内部“土纱+土布”与“耕+织”结合，是最优解。",
+    growDesc: "若自家种了120斤原棉（市价12,000文）：留30斤纺土纱、织土布，卖90斤余棉，全家共得 <b>14,400文</b>（比卖原棉多2,400文，劳动日赚20文）。仍是“土纱+土布”的家庭内循环。"
+  },
+  1875: {
+    era: "1875年（洋纱大量涌入）", cotton: 100, localYarn: 106, foreignYarn: 106, localCloth: 160,
+    hasForeignYarn: true, foreignClothNote: "尚难敌土布",
+    title: "第二幕（1875）：洋纱替代土纱，土布织造暴增",
+    buyDesc: "机器纺<b>洋纱</b>暴跌至 <b>106文/斤</b>（只比原棉贵6文！）；手工纺<b>土纱</b>也被迫跌到同一价格带。若还摇纺车卖土纱（方案B），三天纺一斤才赚6文，<b>日赚仅2文，手工纺纱当场破产！</b>改买洋纱、全力织<b>土布</b>（方案C），120天织120匹土布，<b>日赚飙至54文（27倍）</b>——洋纱替代土纱，但 C 织出的仍是土布，不是洋布。",
+    growDesc: "【破解课堂追问】哪怕自家白种120斤原棉（直接卖掉可得12,000文）：若留40斤自己纺土纱（方案B），忙活一季只多拿240文（<b>劳动日赚仍是2文</b>）！相反，<b>把自家120斤原棉全卖掉、买洋纱织土布（史称“以花易纱”）</b>，全家总收入高达 <b>18,480文</b>，比留棉自纺的13,800文多4,680文。注意：买洋纱≠织洋布，C 的成品仍是土布；洋布要到1905年才成为土布的替代者。"
+  },
+  1905: {
+    era: "1905年（甲午设厂·机布倾销）", cotton: 100, localYarn: 105, foreignYarn: 105, localCloth: 112,
+    hasForeignYarn: true, foreignClothNote: "低价倾销",
+    title: "第三幕（1905）：洋布替代土布，耕织彻底分离",
+    buyDesc: "机制<b>洋布（机器织成品）</b>倾销，<b>土布（手工织成品）</b>雪崩至 <b>112文/匹</b>；洋纱105文/斤，土纱也被压至同一价格带且难卖。此时无论自纺土纱织土布（日赚3文）、只卖土纱（1.7文），还是买洋纱织土布（<b>日赚仅7文</b>），<b>三条路全部跌破10文买米生存红线！</b>注意：崩的是土布价格，洋布是机器织成品，正在替代土布。",
+    growDesc: "即便自家种了120斤原棉，把原棉全卖拿12,000文后，再买洋纱织土布120天也只能多赚840文（<b>日均仅7文</b>，连织布消耗的口粮都挣不回来）。最优解变成<b>卖原棉、卖织布机</b>；土布被洋布替代，耕织彻底分离。"
+  }
+};
+
+let curYear = "1830", curCotton = "buy", audioCtx = null;
+
+function playClick(freq = 680) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = "triangle"; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.065);
+    g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.065);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.07);
+  } catch (e) {}
+}
+
+function render() {
+  const d = DATA[curYear];
+  const isGrow = curCotton === "grow";
+  const baseCropVal = isGrow ? 120 * d.cotton : 0;
+
+  document.getElementById("priceBar").innerHTML = `
+    <div class="price-items">
+      <span>📅 <b>${d.era}</b></span>
+      <span class="goods-chip local">原棉：<b>${d.cotton}</b> 文/斤</span>
+      <span class="goods-chip local">土纱（手工纺）：<b>${d.localYarn}</b> 文/斤</span>
+      <span class="goods-chip foreign">洋纱（机器纺）：<b>${d.foreignYarn ?? "未输入"}</b>${d.foreignYarn ? " 文/斤" : ""}</span>
+      <span class="goods-chip local">土布（手工织）：<b>${d.localCloth}</b> 文/匹</span>
+      <span class="goods-chip foreign">洋布（机器织）：<b>${d.foreignClothNote}</b></span>
+    </div>
+    <span class="deflator-tag">📊 按1830年不变购买力平减（原棉=100）</span>
+  `;
+
+  const modes = [
+    {
+      id: "A", name: "方案A · 自纺土纱 + 自织土布", sub: "90天纺土纱 + 30天织土布 = 30匹土布",
+      profit: 30 * (d.localCloth - d.cotton), unlocked: true,
+      flow: `<span class="local">原棉</span><i>→</i><span class="local">土纱</span><i>→</i><span class="local">土布</span><span class="sell">（卖）</span>`,
+      clarify: "土纱、土布都由自家手工完成，是典型的耕织结合。",
+      formula: isGrow
+        ? `自留30斤原棉纺土纱、织土布(${30*d.localCloth}文) + 卖90斤原棉(${90*d.cotton}文)`
+        : `30匹土布 × (土布${d.localCloth}文 − 原棉${d.cotton}文)`
+    },
+    {
+      id: "B", name: "方案B · 只纺土纱卖", sub: "120天全部摇纺车 = 40斤土纱",
+      profit: 40 * (d.localYarn - d.cotton), unlocked: true,
+      flow: `<span class="local">原棉</span><i>→</i><span class="local">土纱</span><span class="sell">（卖）</span>`,
+      clarify: "卖的是手工纺土纱，不是机器纺洋纱。",
+      formula: isGrow
+        ? `自留40斤原棉纺土纱(${40*d.localYarn}文) + 卖80斤原棉(${80*d.cotton}文)`
+        : `40斤土纱 × (土纱${d.localYarn}文 − 原棉${d.cotton}文)`
+    },
+    {
+      id: "C", name: "方案C · 买洋纱 + 织土布", sub: "买120斤洋纱 → 120天全力织120匹土布",
+      profit: d.hasForeignYarn ? 120 * (d.localCloth - d.foreignYarn) : 0, unlocked: d.hasForeignYarn,
+      flow: `<span class="foreign">洋纱</span><span class="sell">（买）</span><i>→</i><span class="local">土布</span><span class="sell">（卖）</span>`,
+      clarify: "买洋纱 ≠ 织洋布：C 的成品仍是土布。",
+      formula: isGrow
+        ? `卖120斤原棉(${120*d.cotton}文) + 买洋纱织土布净赚(${120*(d.localCloth-d.foreignYarn)}文)`
+        : `120匹土布 × (土布${d.localCloth}文 − 洋纱${d.foreignYarn}文)`
+    }
+  ];
+
+  const container = document.getElementById("cardsContainer");
+  container.innerHTML = modes.map(m => {
+    if (!m.unlocked) {
+      return `<div class="mode-card locked">
+        <span class="badge gray">1830年洋纱未输入</span>
+        <div class="mode-head"><h3>${m.name}</h3><p>${m.sub}</p></div>
+        <div class="flow"><span class="foreign">洋纱</span><span class="sell">（未输入）</span><i>→</i><span class="local">土布</span></div>
+        <div class="formula-box">1830年尚无廉价机器洋纱输入，无法采用“买洋纱织土布”方案。</div>
+        <div class="daily-num"><small>暂不可选</small></div>
+      </div>`;
+    }
+    const daily = (m.profit / 120).toFixed(1).replace(/\.0$/, "");
+    const isBest = (curYear === "1830" && m.id === "A") || (curYear === "1875" && m.id === "C");
+    const isDead = m.profit / 120 < 10;
+    const totalCash = m.profit + baseCropVal;
+    const pct = Math.min(100, Math.round((m.profit / 120) / 55 * 100));
+
+    return `<div class="mode-card ${isBest ? "best" : ""} ${isDead ? "dead" : ""}">
+      <span class="badge ${isBest ? "gold" : isDead ? "red" : "gray"}">
+        ${isBest ? "★ 当期最优解" : isDead ? "× 跌破生存线（破产）" : "勉强维持"}
+      </span>
+      <div class="mode-head"><h3>${m.name}</h3><p>${m.sub}</p></div>
+      <div class="flow">${m.flow}</div>
+      <div class="formula-box">${m.formula}</div>
+      <div class="clarify">${m.clarify}</div>
+      <div>
+        <div class="daily-num ${isDead ? "red" : isBest ? "gold" : ""}">
+          日赚 ${daily} 文 <small>/ 劳动日</small>
+        </div>
+        <div style="font-size:12px;color:#555;margin-top:2px;">
+          ${isGrow ? `家庭总现金：<b>${totalCash.toLocaleString()}</b> 文（含卖原棉${baseCropVal.toLocaleString()}文）` : `本季净赚：<b>${m.profit.toLocaleString()}</b> 文`}
+        </div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct}%;background:${isDead ? "var(--red)" : isBest ? "var(--gold)" : "var(--indigo)"}"></div>
+        </div>
+        <div class="redline-note"><span>温饱线：10文/日</span><span>${isDead ? "⚠️ 不够买米" : "✅ 够买米"}</span></div>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("insightTitle").textContent = d.title;
+  document.getElementById("insightDesc").innerHTML = isGrow ? d.growDesc : d.buyDesc;
+  document.getElementById("sellBtn").classList.toggle("show", curYear === "1905");
+}
+
+document.getElementById("yearBtns").addEventListener("click", e => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  curYear = btn.dataset.year;
+  document.querySelectorAll("#yearBtns button").forEach(b => b.classList.toggle("active", b === btn));
+  playClick(curYear === "1875" ? 880 : curYear === "1905" ? 320 : 620);
+  render();
+});
+
+document.getElementById("cottonBtns").addEventListener("click", e => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  curCotton = btn.dataset.cotton;
+  document.querySelectorAll("#cottonBtns button").forEach(b => b.classList.toggle("active", b === btn));
+  playClick(740);
+  render();
+});
+
+document.getElementById("sellBtn").addEventListener("click", () => {
+  playClick(240);
+  document.getElementById("modal").classList.add("open");
+});
+
+render();
+</script>
+</body>
+</html>
